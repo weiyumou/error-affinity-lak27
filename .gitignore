@@ -1,0 +1,26 @@
+# Data, results and the figures drawn from them are not part of the repository (see README)
+data/
+results/
+figures/
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# Editors and OS
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log

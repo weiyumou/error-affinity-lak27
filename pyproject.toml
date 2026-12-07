@@ -1,0 +1,66 @@
+[project]
+name = "error-affinity-lak27"
+version = "0.1.0"
+description = "Code for \"What Can Errors Tell Us? Evaluating Error-Affinity Measures in Free-Text Learning Data\""
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Yumou Wei" }]
+
+# Everything the three parts need in one environment, because a single script
+# often spans them: scoring a response with a language model (torch/transformers),
+# the baselines it is judged against (sentence-transformers, rapidfuzz), and the
+# regressions that consume the score (statsmodels, leapfit).
+# LeapFit and KCluster are released on GitHub, not on PyPI, so both are pinned
+# to release tags. LeapFit stays at v0.6.0, which reproduces the paper's
+# results; later releases changed the fit interface that scripts/eval/part3 uses.
+dependencies = [
+    "numpy>=2.1",
+    "pandas>=2.2",
+    "scipy>=1.14",
+    "scikit-learn>=1.5",
+    "joblib>=1.4",
+    "statsmodels>=0.14",
+    "pyarrow>=17.0",
+    "tqdm>=4.66",
+    "rapidfuzz>=3.9",
+    "matplotlib>=3.9",
+    "torch>=2.4",
+    "transformers>=4.45",
+    "accelerate>=1.0",
+    "sentence-transformers>=3.0",
+    "leapfit @ git+https://github.com/weiyumou/LeapFit@v0.6.0",
+    "kcluster @ git+https://github.com/weiyumou/KCluster@v0.4.0",
+    "typesafe-sdk>=0.7.0",
+    "tabulate>=0.10.0",
+]
+
+[project.optional-dependencies]
+# The Gemini judge that labels the response categories, and the Gemini embedding.
+# Kept out of the default install so that scoring and fitting need no cloud credentials.
+judge = ["google-genai>=1.0"]
+# In-process Phi-4 scoring via scripts/score/score_local.py.
+local = ["kcluster[local] @ git+https://github.com/weiyumou/KCluster@v0.4.0"]
+# A `kcluster serve` endpoint for scripts/score/score_lm.py, which scores over HTTP.
+serve = ["kcluster[local,serve] @ git+https://github.com/weiyumou/KCluster@v0.4.0"]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.uv]
+# Code lives in scripts/, not in an importable package, so there is nothing to
+# build or install for this project itself.
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM", "RUF"]
+# E501: prose in docstrings and printed tables run long.
+# B905: the paired iterables here are length-checked upstream.
+ignore = ["E501", "B905"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
